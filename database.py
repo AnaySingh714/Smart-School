@@ -30,7 +30,6 @@ def create_database():
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
         class_name TEXT NOT NULL,
-        rfid_uid TEXT UNIQUE,
         rating INTEGER DEFAULT 5
     )
     """)
@@ -95,7 +94,6 @@ def create_database():
 def add_student(
     name,
     class_name,
-    rfid_uid,
     rating
 ):
 
@@ -107,15 +105,13 @@ def add_student(
     (
         name,
         class_name,
-        rfid_uid,
         rating
     )
-    VALUES (?, ?, ?, ?)
+    VALUES (?, ?, ?)
     """,
     (
         name,
         class_name,
-        rfid_uid,
         rating
     ))
 
@@ -134,11 +130,11 @@ def get_students():
     ORDER BY id DESC
     """)
 
-    data = cursor.fetchall()
+    students = cursor.fetchall()
 
     conn.close()
 
-    return data
+    return students
 
 
 def get_student_count():
@@ -254,11 +250,11 @@ def get_attendance():
     ORDER BY id DESC
     """)
 
-    data = cursor.fetchall()
+    records = cursor.fetchall()
 
     conn.close()
 
-    return data
+    return records
 
 
 def get_attendance_count():
@@ -308,7 +304,7 @@ def check_login(
 
 
 # ====================================================
-# SENSOR DATA
+# SENSORS
 # ====================================================
 
 def save_sensor_data(

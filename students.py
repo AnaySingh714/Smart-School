@@ -4,7 +4,7 @@ from tkinter import messagebox
 
 
 # ====================================================
-# DATABASE HELPERS
+# DATABASE
 # ====================================================
 
 def get_connection():
@@ -68,7 +68,7 @@ def show_students(parent_frame):
     )
 
     # ====================================================
-    # FORM
+    # ADD STUDENT FORM
     # ====================================================
 
     form_frame = ctk.CTkFrame(
@@ -84,39 +84,41 @@ def show_students(parent_frame):
 
     name_entry = ctk.CTkEntry(
         form_frame,
-        width=300,
-        placeholder_text="Student Name"
+        placeholder_text="Student Name",
+        width=320
     )
-    name_entry.pack(pady=10)
+
+    name_entry.pack(
+        pady=(20, 10)
+    )
 
     class_entry = ctk.CTkEntry(
         form_frame,
-        width=300,
-        placeholder_text="Class"
+        placeholder_text="Class",
+        width=320
     )
-    class_entry.pack(pady=10)
 
-    rfid_entry = ctk.CTkEntry(
-        form_frame,
-        width=300,
-        placeholder_text="RFID UID"
+    class_entry.pack(
+        pady=10
     )
-    rfid_entry.pack(pady=10)
 
     rating_entry = ctk.CTkEntry(
         form_frame,
-        width=300,
-        placeholder_text="Rating (0-10)"
+        placeholder_text="Rating (0-10)",
+        width=320
     )
-    rating_entry.pack(pady=10)
+
+    rating_entry.pack(
+        pady=10
+    )
 
     # ====================================================
-    # STUDENT LIST
+    # STUDENT CARDS AREA
     # ====================================================
 
     student_list = ctk.CTkScrollableFrame(
         parent_frame,
-        height=420
+        height=400
     )
 
     student_list.pack(
@@ -151,6 +153,11 @@ def show_students(parent_frame):
 
         for student in students:
 
+            student_id = student[0]
+            name = student[1]
+            class_name = student[2]
+            rating = student[3]
+
             card = ctk.CTkFrame(
                 student_list,
                 corner_radius=20
@@ -162,11 +169,11 @@ def show_students(parent_frame):
                 pady=10
             )
 
-            # Student Name
+            # Name
 
             ctk.CTkLabel(
                 card,
-                text=f"👨‍🎓 {student[1]}",
+                text=f"👨‍🎓 {name}",
                 font=("Segoe UI", 22, "bold")
             ).pack(
                 anchor="w",
@@ -178,18 +185,7 @@ def show_students(parent_frame):
 
             ctk.CTkLabel(
                 card,
-                text=f"📚 Class: {student[2]}",
-                font=("Segoe UI", 15)
-            ).pack(
-                anchor="w",
-                padx=25
-            )
-
-            # RFID
-
-            ctk.CTkLabel(
-                card,
-                text=f"🎫 RFID: {student[3]}",
+                text=f"📚 Class: {class_name}",
                 font=("Segoe UI", 15)
             ).pack(
                 anchor="w",
@@ -198,21 +194,21 @@ def show_students(parent_frame):
 
             # Rating
 
-            rating = student[4]
-
             if rating >= 8:
-                rating_color = "#2ecc71"
+                color = "#2ecc71"
+
             elif rating >= 5:
-                rating_color = "#f39c12"
+                color = "#f39c12"
+
             else:
-                rating_color = "#e74c3c"
+                color = "#e74c3c"
 
             stars = "⭐" * rating
 
             ctk.CTkLabel(
                 card,
                 text=f"🏆 Rating: {rating}/10",
-                text_color=rating_color,
+                text_color=color,
                 font=("Segoe UI", 16, "bold")
             ).pack(
                 anchor="w",
@@ -231,7 +227,7 @@ def show_students(parent_frame):
 
             ctk.CTkLabel(
                 card,
-                text=f"Student ID: {student[0]}",
+                text=f"Student ID: {student_id}",
                 font=("Segoe UI", 12)
             ).pack(
                 anchor="w",
@@ -241,37 +237,35 @@ def show_students(parent_frame):
 
             # Delete Button
 
-            def make_delete(student_id):
+            def make_delete(current_id):
 
                 def delete_action():
 
-                    try:
+                    answer = messagebox.askyesno(
+                        "Delete Student",
+                        "Are you sure?"
+                    )
+
+                    if answer:
 
                         delete_student(
-                            student_id
+                            current_id
                         )
 
                         refresh_students()
 
-                    except Exception as e:
-
-                        messagebox.showerror(
-                            "Database Error",
-                            str(e)
-                        )
-
                 return delete_action
 
-            delete_btn = ctk.CTkButton(
+            delete_button = ctk.CTkButton(
                 card,
                 text="🗑 Delete Student",
                 width=150,
                 fg_color="#c0392b",
                 hover_color="#922b21",
-                command=make_delete(student[0])
+                command=make_delete(student_id)
             )
 
-            delete_btn.pack(
+            delete_button.pack(
                 anchor="e",
                 padx=15,
                 pady=(0, 15)
@@ -284,25 +278,25 @@ def show_students(parent_frame):
     def add_student():
 
         name = (
-            name_entry.get()
+            name_entry
+            .get()
             .strip()
         )
 
         class_name = (
-            class_entry.get()
-            .strip()
-        )
-
-        rfid_uid = (
-            rfid_entry.get()
+            class_entry
+            .get()
             .strip()
         )
 
         try:
+
             rating = int(
                 rating_entry.get()
             )
+
         except:
+
             rating = 5
 
         rating = max(
@@ -314,7 +308,7 @@ def show_students(parent_frame):
 
             messagebox.showerror(
                 "Error",
-                "Please fill all required fields."
+                "Please fill all fields."
             )
 
             return
@@ -329,15 +323,13 @@ def show_students(parent_frame):
             (
                 name,
                 class_name,
-                rfid_uid,
                 rating
             )
-            VALUES (?, ?, ?, ?)
+            VALUES (?, ?, ?)
             """,
             (
                 name,
                 class_name,
-                rfid_uid,
                 rating
             ))
 
@@ -359,11 +351,6 @@ def show_students(parent_frame):
                 "end"
             )
 
-            rfid_entry.delete(
-                0,
-                "end"
-            )
-
             rating_entry.delete(
                 0,
                 "end"
@@ -377,10 +364,6 @@ def show_students(parent_frame):
                 "Database Error",
                 str(e)
             )
-
-    # ====================================================
-    # ADD BUTTON
-    # ====================================================
 
     ctk.CTkButton(
         form_frame,
