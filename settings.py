@@ -195,7 +195,7 @@ def show_settings(parent_frame):
 
     ctk.CTkLabel(
         about_frame,
-        text="Arduino Uno + Python + SQLite",
+        text="Arduino Uno + Python",
         font=("Segoe UI", 14)
     ).pack(
         anchor="w",
