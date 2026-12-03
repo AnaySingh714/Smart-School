@@ -185,7 +185,7 @@ def show_settings(parent_frame):
 
     ctk.CTkLabel(
         about_frame,
-        text="Version 1.0",
+        text="Version 2.0",
         font=("Segoe UI", 14)
     ).pack(
         anchor="w",

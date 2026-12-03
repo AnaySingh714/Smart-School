@@ -12,7 +12,7 @@ import customtkinter as ctk
 
 
 # ====================================================
-# DATABASE
+# CREATE DATABASE
 # ====================================================
 
 create_database()
@@ -42,7 +42,7 @@ ctk.set_default_color_theme("blue")
 
 
 # ====================================================
-# MAIN WINDOW
+# MAIN APPLICATION
 # ====================================================
 
 app = ctk.CTk()
@@ -51,8 +51,14 @@ app.title(
     "Smart Classroom Management System"
 )
 
-app.geometry("1400x850")
-app.minsize(1200, 700)
+app.geometry(
+    "1400x850"
+)
+
+app.minsize(
+    1200,
+    700
+)
 
 
 # ====================================================
@@ -137,30 +143,78 @@ def open_settings():
 
 
 # ====================================================
-# NAVIGATION
+# NAVIGATION BUTTONS
 # ====================================================
 
-buttons = [
-    ("📊 Dashboard", open_dashboard),
-    ("👨‍🎓 Students", open_students),
-    ("✅ Attendance", open_attendance),
-    ("🌡 Sensors", open_sensors),
-    ("⚙ Settings", open_settings),
-]
+dashboard_btn = ctk.CTkButton(
+    sidebar,
+    text="📊 Dashboard",
+    command=open_dashboard,
+    height=45,
+    corner_radius=12
+)
 
-for text, command in buttons:
+dashboard_btn.pack(
+    fill="x",
+    padx=15,
+    pady=8
+)
 
-    ctk.CTkButton(
-        sidebar,
-        text=text,
-        command=command,
-        height=45,
-        corner_radius=12
-    ).pack(
-        fill="x",
-        padx=15,
-        pady=8
-    )
+students_btn = ctk.CTkButton(
+    sidebar,
+    text="👨‍🎓 Students",
+    command=open_students,
+    height=45,
+    corner_radius=12
+)
+
+students_btn.pack(
+    fill="x",
+    padx=15,
+    pady=8
+)
+
+attendance_btn = ctk.CTkButton(
+    sidebar,
+    text="✅ Attendance",
+    command=open_attendance,
+    height=45,
+    corner_radius=12
+)
+
+attendance_btn.pack(
+    fill="x",
+    padx=15,
+    pady=8
+)
+
+sensors_btn = ctk.CTkButton(
+    sidebar,
+    text="🌡 Sensors",
+    command=open_sensors,
+    height=45,
+    corner_radius=12
+)
+
+sensors_btn.pack(
+    fill="x",
+    padx=15,
+    pady=8
+)
+
+settings_btn = ctk.CTkButton(
+    sidebar,
+    text="⚙ Settings",
+    command=open_settings,
+    height=45,
+    corner_radius=12
+)
+
+settings_btn.pack(
+    fill="x",
+    padx=15,
+    pady=8
+)
 
 
 # ====================================================
@@ -180,10 +234,11 @@ ctk.CTkLabel(
 # ====================================================
 
 def logout():
+
     app.destroy()
 
 
-ctk.CTkButton(
+logout_btn = ctk.CTkButton(
     sidebar,
     text="🚪 Logout",
     fg_color="#c0392b",
@@ -191,7 +246,9 @@ ctk.CTkButton(
     command=logout,
     height=45,
     corner_radius=12
-).pack(
+)
+
+logout_btn.pack(
     fill="x",
     padx=15,
     pady=20
@@ -199,14 +256,14 @@ ctk.CTkButton(
 
 
 # ====================================================
-# DEFAULT PAGE
+# LOAD DEFAULT PAGE
 # ====================================================
 
 open_dashboard()
 
 
 # ====================================================
-# RUN APP
+# START APPLICATION
 # ====================================================
 
 app.mainloop()
