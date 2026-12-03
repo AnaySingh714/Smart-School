@@ -1,4 +1,5 @@
 import customtkinter as ctk
+import arduino_handler
 
 
 def show_sensors(parent_frame):
@@ -6,53 +7,64 @@ def show_sensors(parent_frame):
     for widget in parent_frame.winfo_children():
         widget.destroy()
 
-    temperature = 28
-
-    if temperature < 18:
-        color = "#3498db"
-        status = "Too Cold"
-    elif temperature > 30:
-        color = "#e74c3c"
-        status = "Too Hot"
-    else:
-        color = "#2ecc71"
-        status = "Normal"
-
     title = ctk.CTkLabel(
         parent_frame,
-        text="🌡 Sensor Monitoring",
-        font=("Segoe UI", 28, "bold")
+        text="🌡 Arduino Sensor Monitor",
+        font=("Segoe UI", 30, "bold")
     )
 
-    title.pack(pady=20)
+    title.pack(
+        pady=20
+    )
 
     card = ctk.CTkFrame(
         parent_frame,
-        width=350,
-        height=220,
+        width=500,
+        height=250,
         corner_radius=20
     )
 
-    card.pack(pady=40)
+    card.pack(
+        pady=50
+    )
 
     card.pack_propagate(False)
 
     ctk.CTkLabel(
         card,
-        text="Temperature",
+        text="Live Arduino Data",
         font=("Segoe UI", 20)
-    ).pack(pady=(35, 10))
+    ).pack(
+        pady=(30, 10)
+    )
 
-    ctk.CTkLabel(
+    message_label = ctk.CTkLabel(
         card,
-        text=f"{temperature}°C",
-        font=("Segoe UI", 48, "bold"),
-        text_color=color
-    ).pack()
+        text="Waiting...",
+        font=("Segoe UI", 34, "bold")
+    )
 
-    ctk.CTkLabel(
+    message_label.pack(
+        pady=20
+    )
+
+    status_label = ctk.CTkLabel(
         card,
-        text=status,
-        font=("Segoe UI", 20),
-        text_color=color
-    ).pack(pady=10)
+        text="Connected through COM3",
+        font=("Segoe UI", 14)
+    )
+
+    status_label.pack()
+
+    def update_message():
+
+        message_label.configure(
+            text=arduino_handler.latest_message
+        )
+
+        parent_frame.after(
+            500,
+            update_message
+        )
+
+    update_message()

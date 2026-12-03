@@ -34,21 +34,16 @@ def get_students():
 
 def delete_student(student_id):
 
-    try:
+    conn = get_connection()
+    cursor = conn.cursor()
 
-        conn = get_connection()
-        cursor = conn.cursor()
+    cursor.execute(
+        "DELETE FROM students WHERE id=?",
+        (student_id,)
+    )
 
-        cursor.execute(
-            "DELETE FROM students WHERE id=?",
-            (student_id,)
-        )
-
-        conn.commit()
-
-    finally:
-
-        conn.close()
+    conn.commit()
+    conn.close()
 
 
 # ====================================================
@@ -89,39 +84,39 @@ def show_students(parent_frame):
 
     name_entry = ctk.CTkEntry(
         form_frame,
-        placeholder_text="Student Name",
-        width=300
+        width=300,
+        placeholder_text="Student Name"
     )
     name_entry.pack(pady=10)
 
     class_entry = ctk.CTkEntry(
         form_frame,
-        placeholder_text="Class",
-        width=300
+        width=300,
+        placeholder_text="Class"
     )
     class_entry.pack(pady=10)
 
     rfid_entry = ctk.CTkEntry(
         form_frame,
-        placeholder_text="RFID UID",
-        width=300
+        width=300,
+        placeholder_text="RFID UID"
     )
     rfid_entry.pack(pady=10)
 
     rating_entry = ctk.CTkEntry(
         form_frame,
-        placeholder_text="Rating (0-10)",
-        width=300
+        width=300,
+        placeholder_text="Rating (0-10)"
     )
     rating_entry.pack(pady=10)
 
     # ====================================================
-    # STUDENT CARDS
+    # STUDENT LIST
     # ====================================================
 
     student_list = ctk.CTkScrollableFrame(
         parent_frame,
-        height=400
+        height=420
     )
 
     student_list.pack(
@@ -132,7 +127,7 @@ def show_students(parent_frame):
     )
 
     # ====================================================
-    # REFRESH CARDS
+    # REFRESH STUDENTS
     # ====================================================
 
     def refresh_students():
@@ -148,7 +143,9 @@ def show_students(parent_frame):
                 student_list,
                 text="No Students Added Yet",
                 font=("Segoe UI", 16)
-            ).pack(pady=30)
+            ).pack(
+                pady=30
+            )
 
             return
 
@@ -165,7 +162,7 @@ def show_students(parent_frame):
                 pady=10
             )
 
-            # Name
+            # Student Name
 
             ctk.CTkLabel(
                 card,
@@ -215,8 +212,8 @@ def show_students(parent_frame):
             ctk.CTkLabel(
                 card,
                 text=f"🏆 Rating: {rating}/10",
-                font=("Segoe UI", 16, "bold"),
-                text_color=rating_color
+                text_color=rating_color,
+                font=("Segoe UI", 16, "bold")
             ).pack(
                 anchor="w",
                 padx=25,
@@ -250,12 +247,11 @@ def show_students(parent_frame):
 
                     try:
 
-                        delete_student(student_id)
-
-                        parent_frame.after(
-                            100,
-                            refresh_students
+                        delete_student(
+                            student_id
                         )
+
+                        refresh_students()
 
                     except Exception as e:
 
@@ -287,16 +283,32 @@ def show_students(parent_frame):
 
     def add_student():
 
-        name = name_entry.get().strip()
-        class_name = class_entry.get().strip()
-        rfid = rfid_entry.get().strip()
+        name = (
+            name_entry.get()
+            .strip()
+        )
+
+        class_name = (
+            class_entry.get()
+            .strip()
+        )
+
+        rfid_uid = (
+            rfid_entry.get()
+            .strip()
+        )
 
         try:
-            rating = int(rating_entry.get())
+            rating = int(
+                rating_entry.get()
+            )
         except:
             rating = 5
 
-        rating = max(0, min(rating, 10))
+        rating = max(
+            0,
+            min(rating, 10)
+        )
 
         if not name or not class_name:
 
@@ -304,6 +316,7 @@ def show_students(parent_frame):
                 "Error",
                 "Please fill all required fields."
             )
+
             return
 
         try:
@@ -324,7 +337,7 @@ def show_students(parent_frame):
             (
                 name,
                 class_name,
-                rfid,
+                rfid_uid,
                 rating
             ))
 
@@ -336,10 +349,25 @@ def show_students(parent_frame):
                 "Student Added Successfully!"
             )
 
-            name_entry.delete(0, "end")
-            class_entry.delete(0, "end")
-            rfid_entry.delete(0, "end")
-            rating_entry.delete(0, "end")
+            name_entry.delete(
+                0,
+                "end"
+            )
+
+            class_entry.delete(
+                0,
+                "end"
+            )
+
+            rfid_entry.delete(
+                0,
+                "end"
+            )
+
+            rating_entry.delete(
+                0,
+                "end"
+            )
 
             refresh_students()
 
@@ -350,11 +378,15 @@ def show_students(parent_frame):
                 str(e)
             )
 
+    # ====================================================
+    # ADD BUTTON
+    # ====================================================
+
     ctk.CTkButton(
         form_frame,
         text="➕ Add Student",
-        command=add_student,
-        height=40
+        height=40,
+        command=add_student
     ).pack(
         pady=20
     )

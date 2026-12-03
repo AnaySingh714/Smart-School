@@ -1,9 +1,7 @@
 import customtkinter as ctk
 from tkinter import messagebox
 
-# Default Admin Credentials
-ADMIN_USERNAME = "SCMS"
-ADMIN_PASSWORD = "SmartClassroom"
+from database import check_login
 
 
 class LoginWindow(ctk.CTk):
@@ -13,52 +11,83 @@ class LoginWindow(ctk.CTk):
 
         self.logged_in = False
 
+        # ====================================================
+        # WINDOW
+        # ====================================================
+
         self.title("SCMS Login")
-        self.geometry("500x450")
+
+        self.geometry("500x500")
+
         self.resizable(False, False)
 
-        # Title
+        # ====================================================
+        # HEADER
+        # ====================================================
 
         title = ctk.CTkLabel(
             self,
-            text="🏫 SMART SCHOOL",
-            font=("Segoe UI", 24, "bold")
+            text="🏫 SMART CLASSROOM",
+            font=("Segoe UI", 28, "bold")
         )
 
-        title.pack(pady=(40, 10))
+        title.pack(
+            pady=(50, 10)
+        )
 
         subtitle = ctk.CTkLabel(
             self,
-            text="Management System",
+            text="Management System (SCMS)",
             font=("Segoe UI", 18)
         )
 
-        subtitle.pack(pady=(0, 30))
+        subtitle.pack(
+            pady=(0, 30)
+        )
 
-        # Username Entry
+        # ====================================================
+        # USERNAME
+        # ====================================================
 
         self.username_entry = ctk.CTkEntry(
             self,
-            width=300,
-            height=40,
+            width=320,
+            height=45,
             placeholder_text="Username"
         )
 
-        self.username_entry.pack(pady=10)
+        self.username_entry.pack(
+            pady=10
+        )
 
-        # Password Entry
+        # Auto Focus
+
+        self.username_entry.focus()
+
+        # ====================================================
+        # PASSWORD
+        # ====================================================
 
         self.password_entry = ctk.CTkEntry(
             self,
-            width=300,
-            height=40,
+            width=320,
+            height=45,
             placeholder_text="Password",
             show="*"
         )
 
-        self.password_entry.pack(pady=10)
+        self.password_entry.pack(
+            pady=10
+        )
 
-        # ENTER KEY SUPPORT
+        # ====================================================
+        # ENTER KEY LOGIN
+        # ====================================================
+
+        self.bind(
+            "<Return>",
+            lambda event: self.login()
+        )
 
         self.username_entry.bind(
             "<Return>",
@@ -70,46 +99,63 @@ class LoginWindow(ctk.CTk):
             lambda event: self.login()
         )
 
-        # Login Button
+        # ====================================================
+        # LOGIN BUTTON
+        # ====================================================
 
         login_button = ctk.CTkButton(
             self,
-            text="Login",
-            width=300,
-            height=40,
+            text="🚀 Login",
+            width=320,
+            height=45,
             command=self.login
         )
 
-        login_button.pack(pady=25)
+        login_button.pack(
+            pady=25
+        )
 
-        # Login Info
+        # ====================================================
+        # FOOTER
+        # ====================================================
 
         info = ctk.CTkLabel(
             self,
-            text="Use your administrator credentials",
+            text="Smart Classroom Management System",
             font=("Segoe UI", 12)
         )
 
-        info.pack(pady=10)
+        info.pack(
+            pady=(10, 0)
+        )
+
+    # ====================================================
+    # LOGIN
+    # ====================================================
 
     def login(self):
 
-        username = self.username_entry.get().strip()
-        password = self.password_entry.get().strip()
+        username = (
+            self.username_entry
+            .get()
+            .strip()
+        )
 
-        if (
-            username == ADMIN_USERNAME
-            and password == ADMIN_PASSWORD
-        ):
+        password = (
+            self.password_entry
+            .get()
+            .strip()
+        )
+
+        user = check_login(
+            username,
+            password
+        )
+
+        if user:
 
             self.logged_in = True
 
-            messagebox.showinfo(
-                "Success",
-                "Login Successful"
-            )
-
-            self.quit()
             self.destroy()
 
         else:
@@ -120,6 +166,10 @@ class LoginWindow(ctk.CTk):
             )
 
 
+# ====================================================
+# OPEN LOGIN
+# ====================================================
+
 def open_login():
 
     login_window = LoginWindow()
@@ -129,8 +179,10 @@ def open_login():
     return login_window.logged_in
 
 
+# ====================================================
+# TEST
+# ====================================================
+
 if __name__ == "__main__":
 
-    app = LoginWindow()
-
-    app.mainloop()
+    open_login()
