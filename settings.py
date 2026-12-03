@@ -5,13 +5,12 @@ from tkinter import messagebox
 
 def show_settings(parent_frame):
 
-    # Clear page
     for widget in parent_frame.winfo_children():
         widget.destroy()
 
-    # ==============================================
+    # ====================================================
     # TITLE
-    # ==============================================
+    # ====================================================
 
     title = ctk.CTkLabel(
         parent_frame,
@@ -21,9 +20,9 @@ def show_settings(parent_frame):
 
     title.pack(pady=20)
 
-    # ==============================================
+    # ====================================================
     # SETTINGS PANEL
-    # ==============================================
+    # ====================================================
 
     settings_frame = ctk.CTkFrame(
         parent_frame,
@@ -36,9 +35,9 @@ def show_settings(parent_frame):
         pady=10
     )
 
-    # ==============================================
+    # ====================================================
     # THEME SETTINGS
-    # ==============================================
+    # ====================================================
 
     ctk.CTkLabel(
         settings_frame,
@@ -79,9 +78,9 @@ def show_settings(parent_frame):
         pady=(0, 20)
     )
 
-    # ==============================================
-    # DATABASE MANAGEMENT
-    # ==============================================
+    # ====================================================
+    # DATABASE RESET
+    # ====================================================
 
     ctk.CTkLabel(
         settings_frame,
@@ -97,7 +96,7 @@ def show_settings(parent_frame):
 
         answer = messagebox.askyesno(
             "Reset Database",
-            "This will permanently delete ALL students and attendance records.\n\nContinue?"
+            "Delete all students and attendance records?"
         )
 
         if not answer:
@@ -125,7 +124,7 @@ def show_settings(parent_frame):
 
             messagebox.showinfo(
                 "Success",
-                "Database reset completed."
+                "Database reset complete."
             )
 
         except Exception as e:
@@ -135,24 +134,24 @@ def show_settings(parent_frame):
                 str(e)
             )
 
-    reset_btn = ctk.CTkButton(
+    reset_button = ctk.CTkButton(
         settings_frame,
-        text="🗑 Reset School Database",
+        text="🗑 Reset Database",
         fg_color="#c0392b",
         hover_color="#922b21",
         command=reset_database,
         height=40
     )
 
-    reset_btn.pack(
+    reset_button.pack(
         anchor="w",
         padx=20,
         pady=(0, 20)
     )
 
-    # ==============================================
+    # ====================================================
     # ABOUT
-    # ==============================================
+    # ====================================================
 
     about_frame = ctk.CTkFrame(
         parent_frame,
@@ -177,7 +176,7 @@ def show_settings(parent_frame):
 
     ctk.CTkLabel(
         about_frame,
-        text="Smart School Management System",
+        text="Smart Classroom Management System",
         font=("Segoe UI", 16)
     ).pack(
         anchor="w",
@@ -196,7 +195,7 @@ def show_settings(parent_frame):
 
     ctk.CTkLabel(
         about_frame,
-        text="Built with Python, CustomTkinter and SQLite",
+        text="Arduino Uno + Python + SQLite",
         font=("Segoe UI", 14)
     ).pack(
         anchor="w",

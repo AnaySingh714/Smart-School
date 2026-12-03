@@ -1,5 +1,6 @@
 from database import create_database
 from login import open_login
+from splash import show_splash
 
 from dashboard import show_dashboard
 from students import show_students
@@ -15,6 +16,13 @@ import customtkinter as ctk
 # ====================================================
 
 create_database()
+
+
+# ====================================================
+# SPLASH SCREEN
+# ====================================================
+
+show_splash()
 
 
 # ====================================================
@@ -40,15 +48,11 @@ ctk.set_default_color_theme("blue")
 app = ctk.CTk()
 
 app.title(
-    "Smart School Management System"
+    "Smart Classroom Management System"
 )
 
 app.geometry("1400x850")
-
-app.minsize(
-    1200,
-    700
-)
+app.minsize(1200, 700)
 
 
 # ====================================================
@@ -68,7 +72,7 @@ sidebar.pack(
 
 
 # ====================================================
-# LOGO / TITLE
+# BRANDING
 # ====================================================
 
 title = ctk.CTkLabel(
@@ -78,17 +82,17 @@ title = ctk.CTkLabel(
 )
 
 title.pack(
-    pady=(30, 10)
+    pady=(30, 5)
 )
 
 subtitle = ctk.CTkLabel(
     sidebar,
-    text="Smart School",
+    text="Smart Classroom",
     font=("Segoe UI", 14)
 )
 
 subtitle.pack(
-    pady=(0, 30)
+    pady=(0, 25)
 )
 
 
@@ -133,29 +137,26 @@ def open_settings():
 
 
 # ====================================================
-# NAVIGATION BUTTONS
+# NAVIGATION
 # ====================================================
 
-nav_buttons = [
+buttons = [
     ("📊 Dashboard", open_dashboard),
     ("👨‍🎓 Students", open_students),
     ("✅ Attendance", open_attendance),
     ("🌡 Sensors", open_sensors),
-    ("⚙ Settings", open_settings)
+    ("⚙ Settings", open_settings),
 ]
 
-for text, command in nav_buttons:
+for text, command in buttons:
 
-    btn = ctk.CTkButton(
+    ctk.CTkButton(
         sidebar,
         text=text,
         command=command,
         height=45,
-        corner_radius=12,
-        font=("Segoe UI", 15)
-    )
-
-    btn.pack(
+        corner_radius=12
+    ).pack(
         fill="x",
         padx=15,
         pady=8
@@ -166,26 +167,23 @@ for text, command in nav_buttons:
 # SPACER
 # ====================================================
 
-spacer = ctk.CTkLabel(
+ctk.CTkLabel(
     sidebar,
     text=""
-)
-
-spacer.pack(
+).pack(
     expand=True
 )
 
 
 # ====================================================
-# LOGOUT BUTTON
+# LOGOUT
 # ====================================================
 
 def logout():
-
     app.destroy()
 
 
-logout_btn = ctk.CTkButton(
+ctk.CTkButton(
     sidebar,
     text="🚪 Logout",
     fg_color="#c0392b",
@@ -193,9 +191,7 @@ logout_btn = ctk.CTkButton(
     command=logout,
     height=45,
     corner_radius=12
-)
-
-logout_btn.pack(
+).pack(
     fill="x",
     padx=15,
     pady=20
@@ -203,14 +199,14 @@ logout_btn.pack(
 
 
 # ====================================================
-# OPEN DASHBOARD BY DEFAULT
+# DEFAULT PAGE
 # ====================================================
 
 open_dashboard()
 
 
 # ====================================================
-# START APP
+# RUN APP
 # ====================================================
 
 app.mainloop()

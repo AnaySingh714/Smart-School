@@ -8,7 +8,10 @@ DATABASE_NAME = "school.db"
 # ====================================================
 
 def get_connection():
-    return sqlite3.connect(DATABASE_NAME)
+    return sqlite3.connect(
+        DATABASE_NAME,
+        timeout=10
+    )
 
 
 # ====================================================
@@ -60,9 +63,6 @@ def create_database():
     CREATE TABLE IF NOT EXISTS sensors(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         temperature REAL,
-        light_status TEXT,
-        fan_status TEXT,
-        door_status TEXT,
         recorded_at TEXT
     )
     """)
@@ -71,7 +71,11 @@ def create_database():
 
     cursor.execute("""
     INSERT OR IGNORE INTO admins
-    (id, username, password)
+    (
+        id,
+        username,
+        password
+    )
     VALUES
     (
         1,
@@ -85,7 +89,7 @@ def create_database():
 
 
 # ====================================================
-# STUDENT FUNCTIONS
+# STUDENTS
 # ====================================================
 
 def add_student(
@@ -130,11 +134,11 @@ def get_students():
     ORDER BY id DESC
     """)
 
-    students = cursor.fetchall()
+    data = cursor.fetchall()
 
     conn.close()
 
-    return students
+    return data
 
 
 def get_student_count():
@@ -190,8 +194,28 @@ def get_top_students():
     return students
 
 
+def get_average_rating():
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+    SELECT AVG(rating)
+    FROM students
+    """)
+
+    result = cursor.fetchone()[0]
+
+    conn.close()
+
+    if result is None:
+        return 0
+
+    return round(result, 1)
+
+
 # ====================================================
-# ATTENDANCE FUNCTIONS
+# ATTENDANCE
 # ====================================================
 
 def mark_attendance(
@@ -237,8 +261,25 @@ def get_attendance():
     return data
 
 
+def get_attendance_count():
+
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("""
+    SELECT COUNT(*)
+    FROM attendance
+    """)
+
+    count = cursor.fetchone()[0]
+
+    conn.close()
+
+    return count
+
+
 # ====================================================
-# LOGIN FUNCTIONS
+# LOGIN
 # ====================================================
 
 def check_login(
@@ -267,14 +308,11 @@ def check_login(
 
 
 # ====================================================
-# SENSOR FUNCTIONS
+# SENSOR DATA
 # ====================================================
 
 def save_sensor_data(
     temperature,
-    light_status,
-    fan_status,
-    door_status,
     recorded_at
 ):
 
@@ -285,18 +323,12 @@ def save_sensor_data(
     INSERT INTO sensors
     (
         temperature,
-        light_status,
-        fan_status,
-        door_status,
         recorded_at
     )
-    VALUES (?, ?, ?, ?, ?)
+    VALUES (?, ?)
     """,
     (
         temperature,
-        light_status,
-        fan_status,
-        door_status,
         recorded_at
     ))
 

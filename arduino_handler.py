@@ -1,5 +1,22 @@
 import serial
 import threading
+import requests
+
+
+def get_weather():
+
+    try:
+
+        response = requests.get(
+            "https://wttr.in/Noida?format=%C+%t",
+            timeout=5
+        )
+
+        return response.text.strip()
+
+    except:
+
+        return "Weather Unavailable"
 
 
 temperature = 0
