@@ -1,21 +1,25 @@
-int temperature = 20;
+#include <DHT.h>
+
+#define DHTPIN 2
+#define DHTTYPE DHT11
+
+DHT dht(DHTPIN, DHTTYPE);
 
 void setup()
 {
   Serial.begin(9600);
+  dht.begin();
 }
 
 void loop()
 {
-  Serial.print("TEMP:");
-  Serial.println(temperature);
+  float temp = dht.readTemperature();
 
-  temperature++;
-
-  if (temperature > 35)
+  if (!isnan(temp))
   {
-    temperature = 20;
+    Serial.print("TEMP:");
+    Serial.println(temp);
   }
 
-  delay(1000);
+  delay(2000);
 }

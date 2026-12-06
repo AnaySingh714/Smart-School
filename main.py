@@ -8,6 +8,8 @@ from attendence import show_attendance
 from sensors import show_sensors
 from settings import show_settings
 
+from arduino_handler import connect_arduino
+
 import customtkinter as ctk
 
 
@@ -16,6 +18,14 @@ import customtkinter as ctk
 # ====================================================
 
 create_database()
+
+
+# ====================================================
+# APP THEME
+# ====================================================
+
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("blue")
 
 
 # ====================================================
@@ -34,15 +44,7 @@ if not open_login():
 
 
 # ====================================================
-# APP SETTINGS
-# ====================================================
-
-ctk.set_appearance_mode("dark")
-ctk.set_default_color_theme("blue")
-
-
-# ====================================================
-# MAIN APPLICATION
+# MAIN WINDOW
 # ====================================================
 
 app = ctk.CTk()
@@ -103,7 +105,7 @@ subtitle.pack(
 
 
 # ====================================================
-# MAIN CONTENT FRAME
+# MAIN FRAME
 # ====================================================
 
 main_frame = ctk.CTkFrame(
@@ -234,7 +236,6 @@ ctk.CTkLabel(
 # ====================================================
 
 def logout():
-
     app.destroy()
 
 
@@ -256,10 +257,20 @@ logout_btn.pack(
 
 
 # ====================================================
-# LOAD DEFAULT PAGE
+# DEFAULT PAGE
 # ====================================================
 
 open_dashboard()
+
+
+# ====================================================
+# CONNECT ARDUINO IN BACKGROUND
+# ====================================================
+
+app.after(
+    1000,
+    connect_arduino
+)
 
 
 # ====================================================

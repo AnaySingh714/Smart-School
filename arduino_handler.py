@@ -1,43 +1,42 @@
 import serial
 import threading
-import requests
+
+arduino = None
+
+temperature = 0
+latest_message = "Arduino Not Connected"
 
 
-def get_weather():
+def connect_arduino():
+
+    global arduino
+    global latest_message
 
     try:
 
-        response = requests.get(
-            "https://wttr.in/Noida?format=%C+%t",
-            timeout=5
+        arduino = serial.Serial(
+            "COM3",
+            9600,
+            timeout=1
         )
 
-        return response.text.strip()
+        latest_message = "Arduino Connected"
 
-    except:
+        print("✅ Arduino Connected")
 
-        return "Weather Unavailable"
+        thread = threading.Thread(
+            target=read_arduino,
+            daemon=True
+        )
 
+        thread.start()
 
-temperature = 0
-latest_message = "Waiting for Arduino..."
+    except Exception as e:
 
-try:
+        latest_message = "Arduino Not Connected"
 
-    arduino = serial.Serial(
-        "COM3",
-        9600,
-        timeout=1
-    )
-
-    print("✅ Arduino Connected")
-
-except Exception as e:
-
-    print("❌ Arduino Connection Failed")
-    print(e)
-
-    arduino = None
+        print("❌ Arduino Connection Failed")
+        print(e)
 
 
 def read_arduino():
@@ -54,7 +53,7 @@ def read_arduino():
 
             data = (
                 arduino.readline()
-                .decode()
+                .decode(errors="ignore")
                 .strip()
             )
 
@@ -71,14 +70,9 @@ def read_arduino():
 
                 latest_message = f"{temperature}°C"
 
-        except Exception as error:
+            else:
 
-            print(error)
+                latest_message = data
 
-
-thread = threading.Thread(
-    target=read_arduino,
-    daemon=True
-)
-
-thread.start()
+        except Exception:
+            pass
