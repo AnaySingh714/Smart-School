@@ -8,8 +8,6 @@ from attendence import show_attendance
 from sensors import show_sensors
 from settings import show_settings
 
-from arduino_handler import connect_arduino
-
 import customtkinter as ctk
 
 
@@ -44,7 +42,7 @@ if not open_login():
 
 
 # ====================================================
-# MAIN WINDOW
+# MAIN APPLICATION
 # ====================================================
 
 app = ctk.CTk()
@@ -105,7 +103,7 @@ subtitle.pack(
 
 
 # ====================================================
-# MAIN FRAME
+# MAIN CONTENT FRAME
 # ====================================================
 
 main_frame = ctk.CTkFrame(
@@ -148,75 +146,29 @@ def open_settings():
 # NAVIGATION BUTTONS
 # ====================================================
 
-dashboard_btn = ctk.CTkButton(
-    sidebar,
-    text="📊 Dashboard",
-    command=open_dashboard,
-    height=45,
-    corner_radius=12
-)
+buttons = [
+    ("📊 Dashboard", open_dashboard),
+    ("👨‍🎓 Students", open_students),
+    ("✅ Attendance", open_attendance),
+    ("🌦 Environment", open_sensors),
+    ("⚙ Settings", open_settings)
+]
 
-dashboard_btn.pack(
-    fill="x",
-    padx=15,
-    pady=8
-)
+for text, command in buttons:
 
-students_btn = ctk.CTkButton(
-    sidebar,
-    text="👨‍🎓 Students",
-    command=open_students,
-    height=45,
-    corner_radius=12
-)
+    button = ctk.CTkButton(
+        sidebar,
+        text=text,
+        command=command,
+        height=45,
+        corner_radius=12
+    )
 
-students_btn.pack(
-    fill="x",
-    padx=15,
-    pady=8
-)
-
-attendance_btn = ctk.CTkButton(
-    sidebar,
-    text="✅ Attendance",
-    command=open_attendance,
-    height=45,
-    corner_radius=12
-)
-
-attendance_btn.pack(
-    fill="x",
-    padx=15,
-    pady=8
-)
-
-sensors_btn = ctk.CTkButton(
-    sidebar,
-    text="🌡 Sensors",
-    command=open_sensors,
-    height=45,
-    corner_radius=12
-)
-
-sensors_btn.pack(
-    fill="x",
-    padx=15,
-    pady=8
-)
-
-settings_btn = ctk.CTkButton(
-    sidebar,
-    text="⚙ Settings",
-    command=open_settings,
-    height=45,
-    corner_radius=12
-)
-
-settings_btn.pack(
-    fill="x",
-    padx=15,
-    pady=8
-)
+    button.pack(
+        fill="x",
+        padx=15,
+        pady=8
+    )
 
 
 # ====================================================
@@ -261,16 +213,6 @@ logout_btn.pack(
 # ====================================================
 
 open_dashboard()
-
-
-# ====================================================
-# CONNECT ARDUINO IN BACKGROUND
-# ====================================================
-
-app.after(
-    1000,
-    connect_arduino
-)
 
 
 # ====================================================

@@ -8,10 +8,14 @@ from database import (
     get_attendance_count
 )
 
-import arduino_handler
+import esp_handler
 
 
 def show_dashboard(parent_frame):
+
+    # ====================================================
+    # CLEAR FRAME
+    # ====================================================
 
     for widget in parent_frame.winfo_children():
         widget.destroy()
@@ -45,7 +49,7 @@ def show_dashboard(parent_frame):
 
     subtitle = ctk.CTkLabel(
         header,
-        text="Intelligent Classroom Monitoring & Student Management",
+        text="IoT Powered Classroom Monitoring & Student Management",
         font=("Segoe UI", 16)
     )
 
@@ -84,7 +88,7 @@ def show_dashboard(parent_frame):
     update_time()
 
     # ====================================================
-    # CARDS
+    # CARDS CONTAINER
     # ====================================================
 
     cards_frame = ctk.CTkFrame(
@@ -93,10 +97,12 @@ def show_dashboard(parent_frame):
     )
 
     cards_frame.pack(
-        pady=15
+        pady=10
     )
 
-    # Students
+    # ====================================================
+    # STUDENTS CARD
+    # ====================================================
 
     student_card = ctk.CTkFrame(
         cards_frame,
@@ -125,7 +131,9 @@ def show_dashboard(parent_frame):
         font=("Segoe UI", 36, "bold")
     ).pack()
 
-    # Attendance
+    # ====================================================
+    # ATTENDANCE CARD
+    # ====================================================
 
     attendance_card = ctk.CTkFrame(
         cards_frame,
@@ -154,7 +162,9 @@ def show_dashboard(parent_frame):
         font=("Segoe UI", 36, "bold")
     ).pack()
 
-    # Average Rating
+    # ====================================================
+    # AVERAGE RATING CARD
+    # ====================================================
 
     rating_card = ctk.CTkFrame(
         cards_frame,
@@ -183,36 +193,41 @@ def show_dashboard(parent_frame):
         font=("Segoe UI", 36, "bold")
     ).pack()
 
-    # Temperature
+    # ====================================================
+    # WEATHER CARD
+    # ====================================================
 
-    temp_card = ctk.CTkFrame(
+    weather_card = ctk.CTkFrame(
         cards_frame,
-        width=220,
+        width=280,
         height=140
     )
 
-    temp_card.pack(
+    weather_card.pack(
         side="left",
         padx=10
     )
 
-    temp_card.pack_propagate(False)
+    weather_card.pack_propagate(False)
 
     ctk.CTkLabel(
-        temp_card,
-        text="🌡 Temperature",
+        weather_card,
+        text="☁ Noida Weather",
         font=("Segoe UI", 16)
     ).pack(
-        pady=(20, 5)
+        pady=(15, 10)
     )
 
-    temp_value = ctk.CTkLabel(
-        temp_card,
-        text="0°C",
-        font=("Segoe UI", 36, "bold")
+    weather_label = ctk.CTkLabel(
+        weather_card,
+        text="Loading Weather...",
+        font=("Segoe UI", 12),
+        justify="left"
     )
 
-    temp_value.pack()
+    weather_label.pack(
+        pady=5
+    )
 
     # ====================================================
     # TOP STUDENTS
@@ -251,8 +266,10 @@ def show_dashboard(parent_frame):
 
         for index, student in enumerate(students):
 
+            medal = medals[index]
+
             text = (
-                f"{medals[index]} "
+                f"{medal} "
                 f"{student[0]}  |  "
                 f"{student[1]}  |  "
                 f"{student[2]}/10"
@@ -272,7 +289,8 @@ def show_dashboard(parent_frame):
 
         ctk.CTkLabel(
             leaderboard,
-            text="No students available."
+            text="No students available.",
+            font=("Segoe UI", 16)
         ).pack(
             anchor="w",
             padx=25,
@@ -306,9 +324,9 @@ def show_dashboard(parent_frame):
 
     status_items = [
         "✅ Database Connected",
-        "✅ Arduino Connected",
+        "✅ ESP8266 Weather Service Active",
         "✅ Attendance System Active",
-        "✅ Smart Classroom Online"
+        "✅ Smart Classroom Running"
     ]
 
     for item in status_items:
@@ -324,30 +342,32 @@ def show_dashboard(parent_frame):
         )
 
     # ====================================================
-    # LIVE TEMPERATURE
+    # LIVE WEATHER UPDATE
     # ====================================================
 
-    def update_temperature():
+    def update_weather():
 
-        temp = arduino_handler.temperature
-
-        if temp < 18:
-            color = "#3498db"
-
-        elif temp > 30:
-            color = "#e74c3c"
-
-        else:
-            color = "#2ecc71"
-
-        temp_value.configure(
-            text=f"{temp}°C",
-            text_color=color
+        weather_label.configure(
+            text=esp_handler.weather_data
         )
 
         parent_frame.after(
-            1000,
-            update_temperature
+            3000,
+            update_weather
         )
 
-    update_temperature()
+    update_weather()
+
+    # ====================================================
+    # FOOTER
+    # ====================================================
+
+    footer = ctk.CTkLabel(
+        parent_frame,
+        text="📶 Powered by ESP8266 • Python • SQLite",
+        font=("Segoe UI", 14)
+    )
+
+    footer.pack(
+        pady=15
+    )
