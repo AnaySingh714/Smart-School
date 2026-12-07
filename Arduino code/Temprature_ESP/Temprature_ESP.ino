@@ -2,8 +2,8 @@
 #include <ESP8266HTTPClient.h>
 #include <WiFiClientSecureBearSSL.h>
 
-const char* ssid = "DSRS";
-const char* password = "9899708053";
+const char* ssid = "Wifi_Name";
+const char* password = "Wifi_Pass";
 
 void connectWiFi()
 {
