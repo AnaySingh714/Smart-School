@@ -3,6 +3,8 @@ import sqlite3
 from datetime import datetime
 from tkinter import messagebox
 
+import esp_handler
+
 
 # ====================================================
 # DATABASE HELPERS
@@ -76,11 +78,11 @@ def get_attendance():
     ORDER BY attendance.id DESC
     """)
 
-    data = cursor.fetchall()
+    records = cursor.fetchall()
 
     conn.close()
 
-    return data
+    return records
 
 
 # ====================================================
@@ -105,7 +107,7 @@ def show_attendance(parent_frame):
     )
 
     # ====================================================
-    # ATTENDANCE PANEL
+    # TOP FRAME
     # ====================================================
 
     top_frame = ctk.CTkFrame(
@@ -153,69 +155,7 @@ def show_attendance(parent_frame):
     )
 
     # ====================================================
-    # MARK ATTENDANCE
-    # ====================================================
-
-    def submit_attendance():
-
-        if not student_data:
-
-            messagebox.showerror(
-                "Error",
-                "No students available."
-            )
-
-            return
-
-        selected_name = (
-            student_dropdown.get()
-        )
-
-        student_id = None
-
-        for student in student_data:
-
-            if student[1] == selected_name:
-
-                student_id = student[0]
-                break
-
-        current_time = datetime.now().strftime(
-            "%d-%m-%Y %H:%M:%S"
-        )
-
-        try:
-
-            mark_attendance(
-                student_id,
-                current_time
-            )
-
-            messagebox.showinfo(
-                "Success",
-                f"Attendance marked for {selected_name}"
-            )
-
-            refresh_attendance()
-
-        except Exception as e:
-
-            messagebox.showerror(
-                "Error",
-                str(e)
-            )
-
-    ctk.CTkButton(
-        top_frame,
-        text="✅ Mark Attendance",
-        height=40,
-        command=submit_attendance
-    ).pack(
-        pady=(10, 20)
-    )
-
-    # ====================================================
-    # ATTENDANCE HISTORY
+    # HISTORY FRAME
     # ====================================================
 
     history_frame = ctk.CTkScrollableFrame(
@@ -229,6 +169,10 @@ def show_attendance(parent_frame):
         padx=20,
         pady=20
     )
+
+    # ====================================================
+    # REFRESH ATTENDANCE
+    # ====================================================
 
     def refresh_attendance():
 
@@ -282,4 +226,84 @@ def show_attendance(parent_frame):
                 pady=(0, 15)
             )
 
+    # ====================================================
+    # MARK ATTENDANCE
+    # ====================================================
+
+    def submit_attendance():
+
+        if not student_data:
+
+            messagebox.showerror(
+                "Error",
+                "No students available."
+            )
+
+            return
+
+        selected_name = (
+            student_dropdown.get()
+        )
+
+        student_id = None
+
+        for student in student_data:
+
+            if student[1] == selected_name:
+
+                student_id = student[0]
+                break
+
+        current_time = datetime.now().strftime(
+            "%d-%m-%Y %H:%M:%S"
+        )
+
+        try:
+
+            mark_attendance(
+                student_id,
+                current_time
+            )
+
+            messagebox.showinfo(
+                "Success",
+                f"Attendance marked for {selected_name}"
+            )
+
+            refresh_attendance()
+
+            try:
+                esp_handler.send_lcd_data()
+            except:
+                pass
+
+        except Exception as e:
+
+            messagebox.showerror(
+                "Error",
+                str(e)
+            )
+
+    # ====================================================
+    # BUTTON
+    # ====================================================
+
+    ctk.CTkButton(
+        top_frame,
+        text="✅ Mark Attendance",
+        height=40,
+        command=submit_attendance
+    ).pack(
+        pady=(10, 20)
+    )
+
+    # ====================================================
+    # INITIAL LOAD
+    # ====================================================
+
     refresh_attendance()
+
+    try:
+        esp_handler.send_lcd_data()
+    except:
+        pass

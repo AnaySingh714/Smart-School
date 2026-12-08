@@ -2,6 +2,8 @@ import customtkinter as ctk
 import sqlite3
 from tkinter import messagebox
 
+import esp_handler
+
 
 # ====================================================
 # DATABASE
@@ -68,7 +70,7 @@ def show_students(parent_frame):
     )
 
     # ====================================================
-    # ADD STUDENT FORM
+    # FORM
     # ====================================================
 
     form_frame = ctk.CTkFrame(
@@ -84,8 +86,8 @@ def show_students(parent_frame):
 
     name_entry = ctk.CTkEntry(
         form_frame,
-        placeholder_text="Student Name",
-        width=320
+        width=320,
+        placeholder_text="Student Name"
     )
 
     name_entry.pack(
@@ -94,8 +96,8 @@ def show_students(parent_frame):
 
     class_entry = ctk.CTkEntry(
         form_frame,
-        placeholder_text="Class",
-        width=320
+        width=320,
+        placeholder_text="Class"
     )
 
     class_entry.pack(
@@ -104,8 +106,8 @@ def show_students(parent_frame):
 
     rating_entry = ctk.CTkEntry(
         form_frame,
-        placeholder_text="Rating (0-10)",
-        width=320
+        width=320,
+        placeholder_text="Rating (0-10)"
     )
 
     rating_entry.pack(
@@ -113,7 +115,7 @@ def show_students(parent_frame):
     )
 
     # ====================================================
-    # STUDENT CARDS AREA
+    # STUDENT LIST
     # ====================================================
 
     student_list = ctk.CTkScrollableFrame(
@@ -169,8 +171,6 @@ def show_students(parent_frame):
                 pady=10
             )
 
-            # Name
-
             ctk.CTkLabel(
                 card,
                 text=f"👨‍🎓 {name}",
@@ -181,8 +181,6 @@ def show_students(parent_frame):
                 pady=(15, 5)
             )
 
-            # Class
-
             ctk.CTkLabel(
                 card,
                 text=f"📚 Class: {class_name}",
@@ -192,14 +190,10 @@ def show_students(parent_frame):
                 padx=25
             )
 
-            # Rating
-
             if rating >= 8:
                 color = "#2ecc71"
-
             elif rating >= 5:
                 color = "#f39c12"
-
             else:
                 color = "#e74c3c"
 
@@ -235,7 +229,9 @@ def show_students(parent_frame):
                 pady=(5, 10)
             )
 
-            # Delete Button
+            # ====================================================
+            # DELETE BUTTON
+            # ====================================================
 
             def make_delete(current_id):
 
@@ -253,6 +249,11 @@ def show_students(parent_frame):
                         )
 
                         refresh_students()
+
+                        try:
+                            esp_handler.send_lcd_data()
+                        except:
+                            pass
 
                 return delete_action
 
@@ -278,25 +279,20 @@ def show_students(parent_frame):
     def add_student():
 
         name = (
-            name_entry
-            .get()
+            name_entry.get()
             .strip()
         )
 
         class_name = (
-            class_entry
-            .get()
+            class_entry.get()
             .strip()
         )
 
         try:
-
             rating = int(
                 rating_entry.get()
             )
-
         except:
-
             rating = 5
 
         rating = max(
@@ -358,12 +354,21 @@ def show_students(parent_frame):
 
             refresh_students()
 
+            try:
+                esp_handler.send_lcd_data()
+            except:
+                pass
+
         except Exception as e:
 
             messagebox.showerror(
                 "Database Error",
                 str(e)
             )
+
+    # ====================================================
+    # ADD BUTTON
+    # ====================================================
 
     ctk.CTkButton(
         form_frame,
@@ -375,3 +380,8 @@ def show_students(parent_frame):
     )
 
     refresh_students()
+
+    try:
+        esp_handler.send_lcd_data()
+    except:
+        pass

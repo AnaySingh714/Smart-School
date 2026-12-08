@@ -1,5 +1,6 @@
 import serial
 import threading
+import sqlite3
 
 weather_data = "🌦 Loading Weather..."
 
@@ -7,7 +8,7 @@ weather_data = "🌦 Loading Weather..."
 try:
 
     esp = serial.Serial(
-        "COM4",
+        "COM3",
         115200,
         timeout=1
     )
@@ -20,6 +21,55 @@ except Exception as e:
     print(e)
 
     esp = None
+
+
+def send_lcd_data():
+
+    global esp
+
+    if not esp:
+        return
+
+    try:
+
+        conn = sqlite3.connect(
+            "school.db"
+        )
+
+        cursor = conn.cursor()
+
+        cursor.execute(
+            "SELECT COUNT(*) FROM students"
+        )
+
+        students = cursor.fetchone()[0]
+
+        cursor.execute(
+            "SELECT COUNT(*) FROM attendance"
+        )
+
+        attendance = cursor.fetchone()[0]
+
+        conn.close()
+
+        message = (
+            f"{students},{attendance}\n"
+        )
+
+        esp.write(
+            message.encode()
+        )
+
+        print(
+            f"📺 LCD Sync -> {message}"
+        )
+
+    except Exception as e:
+
+        print(
+            "LCD Sync Error:",
+            e
+        )
 
 
 def read_esp():
@@ -44,17 +94,21 @@ def read_esp():
 
             print(data)
 
-            # Ignore empty separator lines
             if data.startswith("-----"):
                 continue
 
-            # Format weather nicely
             if "Weather:" in data:
 
                 formatted = (
                     data
-                    .replace(" Humidity:", "\n\n💧 Humidity: ")
-                    .replace(" Weather:", "\n\n☁ Weather: ")
+                    .replace(
+                        " Humidity:",
+                        "\n\n💧 Humidity: "
+                    )
+                    .replace(
+                        " Weather:",
+                        "\n\n☁ Weather: "
+                    )
                 )
 
                 formatted = (
@@ -74,3 +128,8 @@ thread = threading.Thread(
 )
 
 thread.start()
+
+try:
+    send_lcd_data()
+except:
+    pass
