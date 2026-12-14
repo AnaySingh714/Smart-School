@@ -10,3 +10,9 @@ ADD THIS TO THE PREFERENCES TO UPLOAD TO THE ESP8266
 
 https://arduino.esp8266.com/stable/package_esp8266com_index.json
 
+Please add the customtkinter for the app to work by using:
+
+python -m pip install customtkinter 
+
+in cmd
+
